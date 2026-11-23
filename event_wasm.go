@@ -92,3 +92,40 @@ func (e *eventWasm) ClientY() float64 {
 	return v.Float()
 }
 
+
+// RelativePosition returns the pointer or primary touch coordinates normalized
+// to [0, 1] inside currentTarget's bounding box, or (-1, -1) if unavailable.
+func (e *eventWasm) RelativePosition() (float64, float64) {
+	target := e.Get("currentTarget")
+	if target.IsUndefined() || target.IsNull() {
+		target = e.Get("target")
+	}
+	if target.IsUndefined() || target.IsNull() {
+		return -1, -1
+	}
+	rectFn := target.Get("getBoundingClientRect")
+	if rectFn.IsUndefined() || rectFn.IsNull() {
+		return -1, -1
+	}
+	rect := target.Call("getBoundingClientRect")
+	w := rect.Get("width").Float()
+	h := rect.Get("height").Float()
+	if w <= 0 || h <= 0 {
+		return -1, -1
+	}
+	var cx, cy float64
+	touches := e.Get("touches")
+	if !touches.IsUndefined() && touches.Length() > 0 {
+		t0 := touches.Index(0)
+		cx = t0.Get("clientX").Float()
+		cy = t0.Get("clientY").Float()
+	} else {
+		vx, vy := e.Get("clientX"), e.Get("clientY")
+		if vx.IsUndefined() || vx.IsNull() || vy.IsUndefined() || vy.IsNull() {
+			return -1, -1
+		}
+		cx = vx.Float()
+		cy = vy.Float()
+	}
+	return (cx - rect.Get("left").Float()) / w, (cy - rect.Get("top").Float()) / h
+}

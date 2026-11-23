@@ -20,6 +20,9 @@ type Event interface {
 	ReleasePointerCapture()
 	// ClientY returns the vertical coordinate of the event (or primary touch).
 	ClientY() float64
+	// RelativePosition returns the pointer or primary touch coordinates normalized
+	// to [0, 1] inside currentTarget's bounding box, or (-1, -1) if unavailable.
+	RelativePosition() (x, y float64)
 }
 
 // KeyEvent is what a keyboard handler receives: an Event plus the key.
