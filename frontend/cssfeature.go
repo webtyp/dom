@@ -1,6 +1,5 @@
-//go:build wasm
-
-package dom
+// Package frontend is the browser-only side of webtyp.com/dom: questions only a page can answer.
+package frontend
 
 import "syscall/js"
 
@@ -67,11 +66,11 @@ const (
 // resolveLightDarkProbe applies light-dark(lightProbe, darkProbe) to a
 // briefly attached element and returns the color the browser resolved.
 func resolveLightDarkProbe() string {
-	d := instance.(*domWasm)
-	probe := d.document.Call("createElement", "div")
+	document := js.Global().Get("document")
+	probe := document.Call("createElement", "div")
 	probe.Get("style").Set("cssText", "position:absolute;left:-9999px;background-color:light-dark("+lightProbe+", "+darkProbe+");")
 
-	body := d.document.Get("body")
+	body := document.Get("body")
 	body.Call("appendChild", probe)
 	computed := js.Global().Call("getComputedStyle", probe).Get("backgroundColor").String()
 	body.Call("removeChild", probe)
