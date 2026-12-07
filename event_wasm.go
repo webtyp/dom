@@ -129,3 +129,48 @@ func (e *eventWasm) RelativePosition() (float64, float64) {
 	}
 	return (cx - rect.Get("left").Float()) / w, (cy - rect.Get("top").Float()) / h
 }
+
+// Files returns the files of a drop (dataTransfer.files) or of a file input's change (target.files).
+func (e *eventWasm) Files() []ChosenFile {
+	list := js.Undefined()
+	if dt := e.Get("dataTransfer"); !dt.IsUndefined() && !dt.IsNull() {
+		list = dt.Get("files")
+	} else if target := e.Get("target"); !target.IsUndefined() && !target.IsNull() {
+		list = target.Get("files")
+	}
+	if list.IsUndefined() || list.IsNull() {
+		return nil
+	}
+	n := list.Get("length").Int()
+	files := make([]ChosenFile, 0, n)
+	for i := 0; i < n; i++ {
+		files = append(files, chosenFileWasm{list.Index(i)})
+	}
+	return files
+}
+
+// chosenFileWasm is a browser File.
+type chosenFileWasm struct{ js.Value }
+
+func (f chosenFileWasm) Name() string { return f.Get("name").String() }
+func (f chosenFileWasm) Size() int    { return f.Get("size").Int() }
+
+// Read resolves File.arrayBuffer() and copies the bytes into Go; the promise callbacks are released once done ran.
+func (f chosenFileWasm) Read(done func(data []byte, err error)) {
+	var onData, onFail js.Func
+	release := func() { onData.Release(); onFail.Release() }
+	onData = js.FuncOf(func(_ js.Value, args []js.Value) any {
+		arr := js.Global().Get("Uint8Array").New(args[0])
+		data := make([]byte, arr.Get("length").Int())
+		js.CopyBytesToGo(data, arr)
+		release()
+		done(data, nil)
+		return nil
+	})
+	onFail = js.FuncOf(func(_ js.Value, args []js.Value) any {
+		release()
+		done(nil, ErrFileUnreadable)
+		return nil
+	})
+	f.Call("arrayBuffer").Call("then", onData, onFail)
+}

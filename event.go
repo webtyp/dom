@@ -36,3 +36,29 @@ type KeyEvent interface {
 	// Key returns the pressed key: the DOM's KeyboardEvent.key verbatim.
 	Key() Key
 }
+
+// FilesEvent is what OnFilesChosen receives: an Event plus the files the person gave the element, dropped on it or
+// picked in its file dialog.
+type FilesEvent interface {
+	Event
+	// Files returns the chosen files in the order the browser lists them; empty when none.
+	Files() []ChosenFile
+}
+
+// ChosenFile is one file a person dropped or picked. Its bytes are read on demand: Read never blocks.
+type ChosenFile interface {
+	// Name is the file name on the person's device, for display only: never a path or a type.
+	Name() string
+	// Size is the length in bytes, as the browser reports it before reading.
+	Size() int
+	// Read loads the bytes and calls done once, with the data or the reason it could not be read.
+	Read(done func(data []byte, err error))
+}
+
+type fileError string
+
+func (e fileError) Error() string { return string(e) }
+
+// ErrFileUnreadable is what ChosenFile.Read reports when the browser cannot read the file (moved, deleted or denied
+// after it was chosen).
+const ErrFileUnreadable fileError = "dom: the browser could not read the chosen file"

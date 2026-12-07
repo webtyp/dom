@@ -268,6 +268,24 @@ func (b *Element) OnFocusOut(h func(Event)) *Element {
 	return b.on("focusout", h)
 }
 
+// OnFilesChosen registers one handler for the files a person gives the element: dropped on it, or picked in the
+// dialog of an <input type=file> inside it (its change event bubbles up to the element). Dragging over the element
+// is accepted, so the browser does not open the dropped file in the tab instead.
+//
+//	zone.OnFilesChosen(func(e dom.FilesEvent) {
+//		for _, f := range e.Files() {
+//			f.Read(func(data []byte, err error) { /* validate and send */ })
+//		}
+//	})
+func (b *Element) OnFilesChosen(h func(FilesEvent)) *Element {
+	b.on("dragover", func(e Event) { e.PreventDefault() })
+	b.on("drop", func(e Event) {
+		e.PreventDefault()
+		h(e.(FilesEvent))
+	})
+	return b.on("change", func(e Event) { h(e.(FilesEvent)) })
+}
+
 // OnKeyDown registers a keydown handler. The handler receives a KeyEvent —
 // narrowed by the event — so the pressed key reads as a typed dom.Key:
 //
