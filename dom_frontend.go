@@ -1006,7 +1006,9 @@ func (d *domWasm) wireElementBindings(el *Element, ownerID string) {
 				if !hasPrev || on != prev {
 					hasPrev = true
 					prev = on
-					if on {
+					if isAriaToken(b.name) {
+						ref.SetAttr(b.name, ariaValue(on))
+					} else if on {
 						ref.SetAttr(b.name, "")
 					} else {
 						ref.RemoveAttr(b.name)

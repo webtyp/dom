@@ -23,3 +23,19 @@ func TestElementAttrEscaping(t *testing.T) {
 		t.Errorf("Expected %s, got %s", expected, html)
 	}
 }
+
+// An ARIA state is written as a token on the server too: "true" or "false", never the bare HTML boolean form.
+func TestBindAttrBool_AriaRendersTrueOrFalse(t *testing.T) {
+	on := (&Element{tag: "div"}).BindAttrBool("aria-selected", NewBool(true))
+	if got := elementToHTML(on); got != "<div aria-selected='true'></div>" {
+		t.Errorf("on: got %s", got)
+	}
+	off := (&Element{tag: "div"}).BindAttrBoolFunc("aria-expanded", func() bool { return false })
+	if got := elementToHTML(off); got != "<div aria-expanded='false'></div>" {
+		t.Errorf("off: got %s", got)
+	}
+	plain := (&Element{tag: "input"}).BindAttrBool("disabled", NewBool(true))
+	if got := elementToHTML(plain); got != "<input disabled></input>" && got != "<input disabled=''></input>" {
+		t.Errorf("an HTML boolean keeps its bare form: got %s", got)
+	}
+}

@@ -131,7 +131,9 @@ func evalBindings(el *Element, stampChildIDs bool) resolvedElement {
 			} else if bind.fnBool != nil {
 				on = bind.fnBool()
 			}
-			if on {
+			if isAriaToken(bind.name) {
+				res.attrs = append(res.attrs, fmt.KeyValue{Key: bind.name, Value: ariaValue(on)})
+			} else if on {
 				res.attrs = append(res.attrs, fmt.KeyValue{Key: bind.name, Value: ""})
 			}
 		case "state":

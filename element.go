@@ -378,7 +378,25 @@ func (b *Element) BindClass(class string, on *SignalBool) *Element {
 	return b
 }
 
-// BindAttrBool toggles a boolean attribute (disabled, checked, etc.) based on a SignalBool.
+// ariaPrefix names the WAI-ARIA attributes: their states are the tokens "true"/"false", not HTML booleans.
+const ariaPrefix = "aria-"
+
+// isAriaToken reports whether name is an ARIA attribute (aria-selected, aria-expanded…).
+func isAriaToken(name string) bool {
+	return len(name) > len(ariaPrefix) && name[:len(ariaPrefix)] == ariaPrefix
+}
+
+// ariaValue is the ARIA token for on.
+func ariaValue(on bool) string {
+	if on {
+		return "true"
+	}
+	return "false"
+}
+
+// BindAttrBool toggles a boolean attribute (disabled, checked, etc.) based on a SignalBool. An ARIA attribute
+// (aria-selected, aria-expanded…) is written as "true"/"false" instead, as WAI-ARIA defines its states (React and Vue
+// do the same): aria-selected="" is not "true" to a screen reader.
 func (b *Element) BindAttrBool(name string, on *SignalBool) *Element {
 	b.bindings = append(b.bindings, binding{kind: "attrbool", name: name, signal: on})
 	return b
@@ -428,7 +446,7 @@ func (b *Element) BindClassFunc(class string, fn func() bool) *Element {
 	return b
 }
 
-// BindAttrBoolFunc toggles a boolean attribute based on a computed boolean.
+// BindAttrBoolFunc toggles a boolean attribute based on a computed boolean (ARIA attributes as in BindAttrBool).
 func (b *Element) BindAttrBoolFunc(name string, fn func() bool) *Element {
 	b.bindings = append(b.bindings, binding{kind: "attrbool", name: name, fnBool: fn})
 	return b

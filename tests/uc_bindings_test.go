@@ -122,3 +122,32 @@ func TestBindText_ChildComponent_UpdatesDOM(t *testing.T) {
 		t.Errorf("after Set: want 'child-updated', got %q — child component bindings not wired (mountRecursive missing wireBindings)", got)
 	}
 }
+
+// AriaComp — an ARIA state is a token ("true"/"false"), never an HTML boolean: aria-selected="" is not "true" to a
+// screen reader, and removing it on false says "not selectable" instead of "not selected".
+type AriaComp struct {
+	Element
+	on *SignalBool
+}
+
+func (c *AriaComp) Init(_ Ctx) { c.on = NewBool(true) }
+func (c *AriaComp) Render() *Element {
+	return NewElement("div").ID("aria-opt").Attr("role", "option").BindAttrBool("aria-selected", c.on)
+}
+
+func TestBindAttrBool_AriaWritesTrueOrFalse(t *testing.T) {
+	domtest.Mount(t, "aria-root")
+	comp := &AriaComp{}
+	comp.SetID("aria-comp")
+	if err := Render("aria-root", comp); err != nil {
+		t.Fatalf("Render: %v", err)
+	}
+	opt := js.Global().Get("document").Call("getElementById", "aria-opt")
+	if got := opt.Call("getAttribute", "aria-selected").String(); got != "true" {
+		t.Fatalf("on: want aria-selected=\"true\", got %q", got)
+	}
+	comp.on.Set(false)
+	if got := opt.Call("getAttribute", "aria-selected"); got.IsNull() || got.String() != "false" {
+		t.Errorf("off: want aria-selected=\"false\", got %v", got)
+	}
+}
