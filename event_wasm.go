@@ -92,7 +92,6 @@ func (e *eventWasm) ClientY() float64 {
 	return v.Float()
 }
 
-
 // RelativePosition returns the pointer or primary touch coordinates normalized
 // to [0, 1] inside currentTarget's bounding box, or (-1, -1) if unavailable.
 func (e *eventWasm) RelativePosition() (float64, float64) {
@@ -173,4 +172,13 @@ func (f chosenFileWasm) Read(done func(data []byte, err error)) {
 		return nil
 	})
 	f.Call("arrayBuffer").Call("then", onData, onFail)
+}
+
+// targetIsFullscreen reports whether the element the event belongs to is the one in full screen.
+func (e *eventWasm) targetIsFullscreen() bool {
+	full := js.Global().Get("document").Get("fullscreenElement")
+	if full.IsNull() || full.IsUndefined() {
+		return false
+	}
+	return full.Equal(e.Get("currentTarget")) || full.Equal(e.Get("target"))
 }

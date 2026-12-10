@@ -139,7 +139,7 @@ Binding methods:
 | `.BindAttr(name, s)` | attribute value |
 | `.BindClass(class, on)` | class toggle |
 | `.BindAttrBool(name, on)` | boolean attribute (`disabled`, `checked`…) |
-| `.Bind(s)` | two-way `<input>`/`<textarea>` |
+| `.Bind(s)` | two-way `<input>`/`<textarea>`; the field always shows `s`, even while it has the focus |
 | `.BindChildren(s *SignalNodes)` | keyed child list; the signal owns the children (no Child(...) beside it) |
 | `.BindTextFunc(fn)` | computed text (auto-tracking) |
 | `.StyleProp(prop, val)` | CSSOM `element.style.setProperty` (CSP-safe, no `style=""`) |
@@ -177,6 +177,7 @@ html.Ul().BindChildren(c.rows)                                          // keyed
 | focusin | `.OnFocusIn(func(e dom.Event))` |
 | focusout | `.OnFocusOut(func(e dom.Event))` |
 | keydown | `.OnKeyDown(func(e dom.KeyEvent))` + `e.Key() == dom.KeyArrowLeft` |
+| a `<dialog>` closed (by `Ref().Modal(false)` or Esc) | `.OnModalClosed(func())` — show it above the whole page with `Ref().Modal(true)` (top layer) |
 
 There is no `.On(string, …)`: a typo'd type string compiled, never fired,
 and reported nothing. Keyboard input reads through `dom.Key`

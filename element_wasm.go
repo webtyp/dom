@@ -244,6 +244,36 @@ func (e *elementWasm) ScrollIntoView() {
 	e.val.Call("scrollIntoView", e.scrollOptions("smooth"))
 }
 
+// Modal shows the <dialog> in the top layer (showModal) or closes it; asking
+// for the state it is already in does nothing (showModal on an open dialog
+// throws).
+func (e *elementWasm) Modal(on bool) {
+	if e.val.Get("open").Bool() == on {
+		return
+	}
+	if on {
+		e.val.Call("showModal")
+		return
+	}
+	e.val.Call("close")
+}
+
+// Fullscreen fills the screen with the element, or gives the screen back when
+// something is in full screen; a browser without the Fullscreen API does nothing.
+func (e *elementWasm) Fullscreen(on bool) {
+	if on {
+		if fn := e.val.Get("requestFullscreen"); fn.Type() == js.TypeFunction {
+			e.val.Call("requestFullscreen")
+		}
+		return
+	}
+	doc := js.Global().Get("document")
+	if el := doc.Get("fullscreenElement"); el.IsNull() || el.IsUndefined() {
+		return
+	}
+	doc.Call("exitFullscreen")
+}
+
 // ScrollIntoViewInstant jumps the element into view with no animation — an
 // explicit "instant", not "auto": "auto" defers to the container's own
 // scroll-behavior CSS, and callers use this method specifically to bypass

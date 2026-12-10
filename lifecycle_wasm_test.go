@@ -488,3 +488,23 @@ func TestMountedScrollableConsumerInstant(t *testing.T) {
 		t.Error("item-to-scroll was not found in DOM during deckCompInstant.Mounted")
 	}
 }
+
+// TestBindValueReachesTheFocusedField: a value the program sets (another record loaded) shows in the field even while
+// it has the focus. Before the fix the binding skipped the focused element, so the screen kept the old text while the
+// signal held the new one, and the next save sent what the screen showed: the record's text was lost.
+func TestBindValueReachesTheFocusedField(t *testing.T) {
+	val := NewString("")
+	Render("app", NewElement("textarea").ID("bv-field").Bind(val))
+	ref, _ := Get("bv-field")
+	ref.Focus()
+	val.Set("Control")
+	if got := ref.Value(); got != "Control" {
+		t.Errorf("the focused field must show the value set, got %q", got)
+	}
+	// Typing still drives the signal; the binding does not write the same text back.
+	ref.(*elementWasm).val.Set("value", "Control 2")
+	ref.(*elementWasm).val.Call("dispatchEvent", js.Global().Get("Event").New("input"))
+	if val.Get() != "Control 2" {
+		t.Errorf("typing updates the signal, got %q", val.Get())
+	}
+}

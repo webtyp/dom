@@ -108,3 +108,39 @@ func TestFilesChosen_PickedInInnerInputReachesTheElement(t *testing.T) {
 		t.Fatal("the change of the inner input never reached the element")
 	}
 }
+
+// dragEvent dispatches a drag event named name on the element with id.
+func dragEvent(id, name string) {
+	opts := js.Global().Get("Object").New()
+	opts.Set("bubbles", true)
+	opts.Set("cancelable", true)
+	opts.Set("dataTransfer", js.Global().Get("DataTransfer").New())
+	js.Global().Get("document").Call("getElementById", id).Call("dispatchEvent", js.Global().Get("DragEvent").New(name, opts))
+}
+
+// Files carried over a zone say so while they are over it — moving onto one of its children keeps it — and stop saying
+// so when they leave it or are dropped, so the zone can show it is ready to take them.
+func TestFilesDraggedOver_OnWhileOverOffWhenLeftOrDropped(t *testing.T) {
+	var over []bool
+	zone := NewElement("div").ID("drag-zone").
+		Child(NewElement("span").ID("drag-child").Text("inside")).
+		OnFilesDraggedOver(func(on bool) { over = append(over, on) })
+	if err := Render(mountPoint("drag-mount-"+t.Name()), zone); err != nil {
+		t.Fatalf("Render: %v", err)
+	}
+	dragEvent("drag-zone", "dragenter")
+	dragEvent("drag-child", "dragenter") // onto a child: still over
+	dragEvent("drag-zone", "dragleave")  // the zone itself left for the child
+	if len(over) != 1 || !over[0] {
+		t.Fatalf("entering the zone and then its child says over once, got %v", over)
+	}
+	dragEvent("drag-child", "dragleave")
+	if len(over) != 2 || over[1] {
+		t.Fatalf("leaving the zone says not over, got %v", over)
+	}
+	dragEvent("drag-zone", "dragenter")
+	dragEvent("drag-zone", "drop")
+	if len(over) != 4 || !over[2] || over[3] {
+		t.Fatalf("a drop ends the drag over the zone, got %v", over)
+	}
+}

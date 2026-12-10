@@ -147,4 +147,3 @@ func TestPointerAndMouseEventsWasm(t *testing.T) {
 		t.Error("expected pointerenter to fire")
 	}
 }
-

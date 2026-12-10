@@ -44,4 +44,3 @@ func TestElement_PointerAndMouseEvents(t *testing.T) {
 		t.Errorf("expected 10 events registered, got %d", len(el.events))
 	}
 }
-

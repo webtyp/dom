@@ -667,6 +667,26 @@ func (d *domWasm) unmountRecursive(c Component) {
 	}
 }
 
+// unmountComponentsInside unmounts every mounted component drawn inside node, which is about to leave the page: each
+// runs its cleanups (a camera stops, a timer ends) and is initialised again if it comes back. Without it only node's
+// own cleanups ran, and a component nested in a Show never learned it had left the screen.
+func (d *domWasm) unmountComponentsInside(node js.Value) {
+	doc := js.Global().Get("document")
+	for i := 0; i < len(d.mountedComponents); {
+		item := d.mountedComponents[i]
+		el := doc.Call("getElementById", item.id)
+		if el.IsNull() || el.IsUndefined() || !node.Call("contains", el).Bool() {
+			i++
+			continue
+		}
+		lastIdx := len(d.mountedComponents) - 1
+		d.mountedComponents[i] = d.mountedComponents[lastIdx]
+		d.mountedComponents = d.mountedComponents[:lastIdx]
+		d.unmountRecursive(item.comp)
+		i = 0 // unmounting may have taken others out of the list too: scan it again from the start
+	}
+}
+
 func (d *domWasm) cleanupChildren(parentID string) {
 	// Similar to unmountRecursive but only for tracked children
 	var childIDs []string
@@ -1074,11 +1094,10 @@ func (d *domWasm) wireElementBindings(el *Element, ownerID string) {
 
 			updater = func() {
 				val := sig.Get()
-				// Skip if activeElement to avoid cursor jumps
-				activeEl := d.document.Get("activeElement")
-				if !activeEl.IsNull() && !activeEl.IsUndefined() && activeEl.Get("id").String() == el.id {
-					return
-				}
+				// The field always shows its signal, focused or not: a value the program sets (another record loaded)
+				// must reach the field the person stands in, or the screen and the signal disagree and the next save
+				// sends what the screen shows. Typing does not jump the cursor: OnInput below already put the field's
+				// own text in the signal, so the two are equal and nothing is written back.
 				if ref.Value() != val {
 					ref.SetValue(val)
 				}
@@ -1296,6 +1315,7 @@ func (d *domWasm) reconcileChildren(parentID string, newNodes []*Element) {
 			}
 			if !keep {
 				id := cand.Get("id").String()
+				d.unmountComponentsInside(cand)
 				cand.Call("remove")
 				d.cleanupListeners(id)
 				d.cleanupSignalSubscriptions(id)
@@ -1311,6 +1331,9 @@ func (d *domWasm) reconcileChildren(parentID string, newNodes []*Element) {
 
 	d.wirePendingEvents()
 	for _, c := range comps {
+		// Tracked like a component of the first render, so the node that holds it unmounts it when it leaves
+		// (unmountComponentsInside): its cleanups run and it is initialised again if it comes back.
+		d.trackComponent(c)
 		d.mountRecursive(c)
 	}
 }

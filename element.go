@@ -286,6 +286,62 @@ func (b *Element) OnFilesChosen(h func(FilesEvent)) *Element {
 	return b.on("change", func(e Event) { h(e.(FilesEvent)) })
 }
 
+// OnFilesDraggedOver tells over when files carried by the pointer come over the element (true) and when they leave
+// it or are dropped (false), so a drop zone can show it is ready to take them. Moving onto one of its children is
+// still over it: the browser reports that as a leave of the element and an enter of the child.
+//
+//	zone.OnFilesDraggedOver(ready.Set).BindState(widget.Open, ready)
+func (b *Element) OnFilesDraggedOver(over func(bool)) *Element {
+	depth := 0 // enters not yet left: each child entered counts one
+	b.on("dragenter", func(Event) {
+		depth++
+		if depth == 1 {
+			over(true)
+		}
+	})
+	b.on("dragleave", func(Event) {
+		if depth == 0 {
+			return
+		}
+		depth--
+		if depth == 0 {
+			over(false)
+		}
+	})
+	return b.on("drop", func(Event) {
+		if depth == 0 {
+			return
+		}
+		depth = 0
+		over(false)
+	})
+}
+
+// OnFullscreen tells on whether the element fills the screen each time that changes: after Ref.Fullscreen, and when
+// the browser leaves full screen by itself (Esc).
+//
+//	viewer.OnFullscreen(full.Set).BindState(widget.Open, full)
+func (b *Element) OnFullscreen(on func(bool)) *Element {
+	return b.on("fullscreenchange", func(e Event) {
+		if f, ok := e.(fullscreenEvent); ok {
+			on(f.targetIsFullscreen())
+		}
+	})
+}
+
+// OnModalClosed tells when the <dialog> shown with Ref.Modal closes: after Ref.Modal(false), and when the browser
+// closes it by itself (Esc).
+//
+//	dialog.OnModalClosed(func() { visible.Set(false) })
+func (b *Element) OnModalClosed(closed func()) *Element {
+	return b.on("close", func(Event) { closed() })
+}
+
+// fullscreenEvent is a fullscreenchange as the browser delivers it (event_wasm.go).
+type fullscreenEvent interface {
+	targetIsFullscreen() bool
+}
+
 // OnKeyDown registers a keydown handler. The handler receives a KeyEvent —
 // narrowed by the event — so the pressed key reads as a typed dom.Key:
 //
@@ -307,7 +363,7 @@ func (b *Element) Child(c ...Component) *Element {
 		if el, ok := child.(*Element); ok {
 			if el.attached {
 				panic(fmt.Err("dom: element", el.tag, el.id,
-					"is already a child of another element; one element has one parent —",
+					"is already a child of another element; one element has one parent:",
 					"build a second instance instead of sharing this one"))
 			}
 			el.attached = true

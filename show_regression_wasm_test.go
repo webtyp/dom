@@ -43,3 +43,58 @@ func TestShowSecondToggleSharedContent(t *testing.T) {
 		t.Errorf("binding stale after update: %q", got)
 	}
 }
+
+// liveCamera stands for a component that holds something until it leaves the screen (a camera, a timer): Init takes
+// it, the cleanup gives it back.
+type liveCamera struct {
+	Element
+	inits, cleanups int
+}
+
+func (c *liveCamera) Init(ctx Ctx) {
+	c.inits++
+	ctx.OnCleanup(func() { c.cleanups++ })
+}
+func (c *liveCamera) Render() *Element { return NewElement("video") }
+
+// A component nested inside what Show hides leaves the screen with it: its cleanup runs (the camera light turns
+// off), and shown again it is initialised again (the camera is asked for again).
+func TestShow_HidingANestedComponentRunsItsCleanupAndShowingItInitsItAgain(t *testing.T) {
+	cond := NewBool(true)
+	cam := &liveCamera{}
+	Render("app", NewElement("div").Child(Show(cond, func() *Element {
+		return NewElement("div").Child(cam)
+	})))
+	if cam.inits != 1 {
+		t.Fatalf("inits after the first show = %d, want 1", cam.inits)
+	}
+	cond.Set(false)
+	if cam.cleanups != 1 {
+		t.Fatalf("cleanups after hiding = %d, want 1: the component never learns it left the screen", cam.cleanups)
+	}
+	cond.Set(true)
+	if cam.inits != 2 {
+		t.Fatalf("inits after showing again = %d, want 2", cam.inits)
+	}
+}
+
+// The same when the component first appears by a change, not in the first render: the camera opens on a tap.
+func TestShow_ANestedComponentShownLaterCleansUpWhenHidden(t *testing.T) {
+	cond := NewBool(false)
+	cam := &liveCamera{}
+	Render("app", NewElement("div").Child(Show(cond, func() *Element {
+		return NewElement("div").Child(cam)
+	})))
+	cond.Set(true)
+	if cam.inits != 1 {
+		t.Fatalf("inits after showing = %d, want 1", cam.inits)
+	}
+	cond.Set(false)
+	if cam.cleanups != 1 {
+		t.Fatalf("cleanups after hiding = %d, want 1", cam.cleanups)
+	}
+	cond.Set(true)
+	if cam.inits != 2 {
+		t.Fatalf("inits after showing again = %d, want 2", cam.inits)
+	}
+}

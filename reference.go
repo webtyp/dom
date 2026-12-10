@@ -115,6 +115,18 @@ type Reference interface {
 	// at the wrap boundary.
 	ScrollIntoViewInstant()
 
+	// Fullscreen fills the screen with the element (true) or gives the screen
+	// back (false). The browser answers later, and leaves full screen on Esc
+	// by itself: Element.OnFullscreen hears both.
+	Fullscreen(on bool)
+
+	// Modal shows the element, a <dialog>, above the whole page (true) — the
+	// browser's top layer: no card, scroll fade, transform or z-index of the
+	// page can clip or cover it, and the rest of the page takes no clicks or
+	// focus while it is open — or closes it (false). The browser also closes
+	// it on Esc: Element.OnModalClosed hears every close.
+	Modal(on bool)
+
 	// ScrollsX reports whether the element can actually scroll along the inline
 	// axis — its content is wider than its box.
 	//
