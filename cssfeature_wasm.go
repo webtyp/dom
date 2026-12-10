@@ -1,5 +1,6 @@
-// Package frontend is the browser-only side of webtyp.com/dom: questions only a page can answer.
-package frontend
+//go:build wasm
+
+package dom
 
 import "syscall/js"
 

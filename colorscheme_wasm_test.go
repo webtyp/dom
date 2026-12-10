@@ -1,10 +1,11 @@
-package frontend_test
+//go:build wasm
+
+package dom_test
 
 import (
 	"testing"
 
-	"webtyp.com/dom"
-	. "webtyp.com/dom/frontend"
+	. "webtyp.com/dom"
 )
 
 // TestDarkSchemeActive_FollowsResolvedScheme drives the scheme the way a
@@ -14,14 +15,14 @@ func TestDarkSchemeActive_FollowsResolvedScheme(t *testing.T) {
 	if !SupportsLightDark() {
 		t.Skip("browser cannot resolve light-dark(); the page is permanently light")
 	}
-	defer dom.SetDocumentAttr("style", "")
+	defer SetDocumentAttr("style", "")
 
-	dom.SetDocumentAttr("style", "color-scheme: light")
+	SetDocumentAttr("style", "color-scheme: light")
 	if DarkSchemeActive() {
 		t.Error("color-scheme: light must read as not dark")
 	}
 
-	dom.SetDocumentAttr("style", "color-scheme: dark")
+	SetDocumentAttr("style", "color-scheme: dark")
 	if !DarkSchemeActive() {
 		t.Error("color-scheme: dark must read as dark")
 	}
