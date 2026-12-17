@@ -152,6 +152,14 @@ func OnUserActivity(handler func()) {
 	instance.OnUserActivity(handler)
 }
 
+// ReportUserActivity announces human presence from a non-DOM input source
+// (such as a gamepad/joystick button press or peripheral capture) so idle
+// timers registered with OnUserActivity reset as if the user moved the pointer
+// or pressed a key.
+func ReportUserActivity() {
+	instance.ReportUserActivity()
+}
+
 // GetHash gets the current hash.
 func GetHash() string {
 	return instance.GetHash()

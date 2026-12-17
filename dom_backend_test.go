@@ -55,4 +55,5 @@ func TestOnUserActivityBackendIsANoop(t *testing.T) {
 	if called {
 		t.Error("OnUserActivity backend stub should never invoke the handler")
 	}
+	ReportUserActivity() // must not panic on SSR/backend
 }

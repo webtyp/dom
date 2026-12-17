@@ -28,6 +28,11 @@ type DOM interface {
 	// the page. See the package-level function of the same name.
 	OnUserActivity(handler func())
 
+	// ReportUserActivity announces human presence from a source outside standard
+	// DOM events (e.g. a gamepad button press or camera capture), triggering
+	// OnUserActivity listeners with the same throttling window.
+	ReportUserActivity()
+
 	// GetHash returns the current URL hash (e.g., "#help").
 	GetHash() string
 

@@ -37,6 +37,8 @@ func (d *domBackend) OnScrollCapture(handler func(scrollTop float64)) {}
 
 func (d *domBackend) OnUserActivity(handler func()) {}
 
+func (d *domBackend) ReportUserActivity() {}
+
 // Show mounts the subtree returned by build only when cond is true.
 // When false, the builder is not invoked and the container is empty.
 // The container is a <slot>: outside a shadow tree it is display: contents, so it adds no box and no gap.

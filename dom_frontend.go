@@ -1412,10 +1412,15 @@ func (d *domWasm) OnScrollCapture(handler func(scrollTop float64)) {
 //
 // Does NOT include visibilitychange: a visible tab is not a present user, and
 // returning to a tab is not in-page activity. Likewise for window focus/blur.
-var userActivityEvents = []string{"pointermove", "pointerdown", "keydown", "wheel", "scroll"}
+const userActivityEventName = "webtyp:activity"
+
+var userActivityEvents = []string{"pointermove", "pointerdown", "keydown", "wheel", "scroll", userActivityEventName}
 
 // userActivityThrottleMs is the minimum window between handler invocations.
 const userActivityThrottleMs = 1000
+
+// userActivityBroadcastMs throttles cross-tab presence broadcasts.
+const userActivityBroadcastMs = 5000
 
 // OnUserActivity — see the package-level function of the same name.
 func (d *domWasm) OnUserActivity(handler func()) {
@@ -1423,8 +1428,18 @@ func (d *domWasm) OnUserActivity(handler func()) {
 	// must have independent throttling windows, or each handler would only receive
 	// a fraction of pulses. It is not global mutable state — closes over with listener.
 	last := -float64(userActivityThrottleMs)
+	lastBroadcast := -float64(userActivityBroadcastMs)
 
-	// A single js.Func for all five events so they share the window and a click
+	var ch js.Value
+	if bc := js.Global().Get("BroadcastChannel"); bc.Truthy() {
+		ch = bc.New(userActivityEventName)
+		ch.Set("onmessage", js.FuncOf(func(this js.Value, args []js.Value) interface{} {
+			handler()
+			return nil
+		}))
+	}
+
+	// A single js.Func for all events so they share the window and a click
 	// during a mouse move doesn't trigger two pulses.
 	fn := js.FuncOf(func(this js.Value, args []js.Value) interface{} {
 		now := args[0].Get("timeStamp").Float()
@@ -1432,6 +1447,10 @@ func (d *domWasm) OnUserActivity(handler func()) {
 			return nil
 		}
 		last = now
+		if ch.Truthy() && now-lastBroadcast >= userActivityBroadcastMs {
+			lastBroadcast = now
+			ch.Call("postMessage", 1)
+		}
 		handler()
 		return nil
 	})
@@ -1445,6 +1464,13 @@ func (d *domWasm) OnUserActivity(handler func()) {
 
 	for _, ev := range userActivityEvents {
 		d.document.Call("addEventListener", ev, fn, opts)
+	}
+}
+
+// ReportUserActivity — see the package-level function of the same name.
+func (d *domWasm) ReportUserActivity() {
+	if evCtor := js.Global().Get("Event"); evCtor.Truthy() {
+		d.document.Call("dispatchEvent", evCtor.New(userActivityEventName))
 	}
 }
 
