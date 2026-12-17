@@ -240,9 +240,14 @@ func (e *elementWasm) scrollOptions(behavior string) js.Value {
 	return opts
 }
 
-// ScrollIntoView smooth-scrolls the element into view.
+// ScrollIntoView scrolls the element into view: smoothly, or at once when the person asked the system for reduced
+// motion (prefers-reduced-motion: reduce).
 func (e *elementWasm) ScrollIntoView() {
-	e.val.Call("scrollIntoView", e.scrollOptions("smooth"))
+	behavior := "smooth"
+	if mq := js.Global().Call("matchMedia", "(prefers-reduced-motion: reduce)"); mq.Truthy() && mq.Get("matches").Bool() {
+		behavior = "instant"
+	}
+	e.val.Call("scrollIntoView", e.scrollOptions(behavior))
 }
 
 // Modal shows the <dialog> in the top layer (showModal) or closes it; asking
