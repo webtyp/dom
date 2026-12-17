@@ -120,6 +120,18 @@ type Reference interface {
 	// by itself: Element.OnFullscreen hears both.
 	Fullscreen(on bool)
 
+	// FitFrame styles an <iframe>'s document with css through CSSOM, the only way a strict
+	// Content-Security-Policy (style-src 'self') lets a blob: or srcdoc document be styled, then makes
+	// the frame as tall as that document, so it shows whole and its container scrolls instead. The
+	// document itself carries no <style>: the browser would report each one as a violation. Call it
+	// each time the frame loads (Element.OnLoad). Calling it again replaces, never adds. It does
+	// nothing on an element that is not an <iframe> or whose document is not readable.
+	FitFrame(css string)
+
+	// PrintFrame opens the browser's print dialog
+	// for what the <iframe> shows. It does nothing on an element that is not an <iframe>.
+	PrintFrame()
+
 	// Modal shows the element, a <dialog>, above the whole page (true) — the
 	// browser's top layer: no card, scroll fade, transform or z-index of the
 	// page can clip or cover it, and the rest of the page takes no clicks or

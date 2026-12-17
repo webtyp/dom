@@ -317,6 +317,15 @@ func (b *Element) OnFilesDraggedOver(over func(bool)) *Element {
 	})
 }
 
+// OnLoad registers a handler for when the element finished loading: an <iframe> its document, an <img> its picture.
+//
+//	frame := NewElement("iframe").Attr("src", url).OnLoad(func(Event) {
+//		if ref, ok := frame.Ref(); ok { ref.FitFrame() }
+//	})
+func (b *Element) OnLoad(h func(Event)) *Element {
+	return b.on("load", h)
+}
+
 // OnFullscreen tells on whether the element fills the screen each time that changes: after Ref.Fullscreen, and when
 // the browser leaves full screen by itself (Esc).
 //

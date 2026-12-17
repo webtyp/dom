@@ -3,6 +3,7 @@
 package dom
 
 import (
+	"strconv"
 	"syscall/js"
 )
 
@@ -272,6 +273,46 @@ func (e *elementWasm) Fullscreen(on bool) {
 		return
 	}
 	doc.Call("exitFullscreen")
+}
+
+// FitFrame adopts css as one constructed stylesheet of the iframe's document (CSSOM is not subject
+// to style-src) and sets the frame's height to the styled document's height.
+func (e *elementWasm) FitFrame(css string) {
+	if e.val.Get("tagName").String() != "IFRAME" {
+		return
+	}
+	doc := e.val.Get("contentDocument")
+	win := e.val.Get("contentWindow")
+	if doc.IsNull() || doc.IsUndefined() || win.IsNull() || win.IsUndefined() {
+		return
+	}
+	ctor := win.Get("CSSStyleSheet")
+	if ctor.Type() != js.TypeFunction {
+		return
+	}
+	sheet := ctor.New()
+	sheet.Call("replaceSync", css)
+	list := js.Global().Get("Array").New(1)
+	list.SetIndex(0, sheet)
+	doc.Set("adoptedStyleSheets", list)
+	root := doc.Get("documentElement")
+	if root.IsNull() || root.IsUndefined() {
+		return
+	}
+	e.val.Get("style").Call("setProperty", "height", strconv.Itoa(root.Get("scrollHeight").Int())+"px")
+}
+
+// PrintFrame prints what the frame shows, with the styles FitFrame gave it.
+func (e *elementWasm) PrintFrame() {
+	if e.val.Get("tagName").String() != "IFRAME" {
+		return
+	}
+	win := e.val.Get("contentWindow")
+	if win.IsNull() || win.IsUndefined() {
+		return
+	}
+	win.Call("focus")
+	win.Call("print")
 }
 
 // ScrollIntoViewInstant jumps the element into view with no animation — an
