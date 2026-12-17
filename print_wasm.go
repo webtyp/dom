@@ -60,17 +60,32 @@ func SupportsInlinePDF() bool {
 	if prop := nav.Get("pdfViewerEnabled"); prop.Type() == js.TypeBoolean && !prop.Bool() {
 		return false
 	}
-	ua := nav.Get("userAgent")
+	ua := nav.Get("userAgent").String()
 	for _, device := range []string{"iPhone", "iPad", "iPod"} {
-		if ua.Call("includes", device).Bool() {
+		if hasSubstring(ua, device) {
 			return false
 		}
 	}
 	// iPadOS Safari reports a Macintosh user agent with multi-touch support.
-	if ua.Call("includes", "Macintosh").Bool() && nav.Get("maxTouchPoints").Int() > 1 {
+	if hasSubstring(ua, "Macintosh") && nav.Get("maxTouchPoints").Int() > 1 {
 		return false
 	}
 	return true
+}
+
+func hasSubstring(s, sub string) bool {
+	if len(sub) == 0 {
+		return true
+	}
+	if len(sub) > len(s) {
+		return false
+	}
+	for i := 0; i <= len(s)-len(sub); i++ {
+		if s[i:i+len(sub)] == sub {
+			return true
+		}
+	}
+	return false
 }
 
 // hiddenPrintFrame is an off-screen <iframe> that prints what it loads, then removes itself and frees what it showed.

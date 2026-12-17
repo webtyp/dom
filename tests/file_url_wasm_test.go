@@ -28,3 +28,10 @@ func TestFileURL_HoldsTheBytesAndType(t *testing.T) {
 	}
 	dom.ReleaseFileURL(url)
 }
+
+// SupportsInlinePDF reads navigator.userAgent without panicking on primitive JS strings.
+func TestSupportsInlinePDF_DoesNotPanic(t *testing.T) {
+	if !dom.SupportsInlinePDF() {
+		t.Fatal("expected headless desktop Chrome to support inline PDF")
+	}
+}
