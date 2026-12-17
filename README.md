@@ -199,6 +199,13 @@ and reported nothing. Keyboard input reads through `dom.Key`
 dom.OnUserActivity(func() { shell.lastSeen = time.Now() })
 ```
 
+## Files and printing
+
+`FileURL(data, mime)` keeps bytes in the browser and gives a `blob:` URL an `<img>` or `<iframe>` shows; free it with
+`ReleaseFileURL`. `PrintFile(data, mime)` and `PrintImage(url)` open the print dialog from a hidden frame that removes
+itself. `SupportsInlinePDF()` says whether the browser shows a multi-page PDF inside an `<iframe>`. Outside the
+browser `FileURL` gives `""`, the print calls do nothing and `SupportsInlinePDF` is `true`.
+
 ## Lifecycle
 
 ```

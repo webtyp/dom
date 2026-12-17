@@ -6,6 +6,7 @@
 - **Isomorphic Core**: Same structs compile for server (`!wasm`) and client (`wasm`).
 - **No Virtual DOM**: Fine-grained reactivity via typed Signals (`SignalString`/`SignalBool`/`SignalNodes`). Signal changes patch only the bound DOM node — O(1), no diffing, no manual `Update()` calls.
 - **DOM-Only Layer**: Provides the `Element` struct, lifecycle interfaces, and direct DOM manipulation. HTML element builders live in `webtyp/html`, SVGs in `webtyp/svg`, and images in `webtyp/image`.
+- **Files and Printing**: `dom` is the only package that reaches the browser for files and printing (`FileURL`, `PrintFile`, `PrintImage`, `SupportsInlinePDF`); libraries call it instead of importing `syscall/js`.
 - **Zero StdLib**: Uses `webtyp.com/fmt` instead of `fmt`, `strings`, `errors` to reduce WASM size.
 - **Slices over Maps**: Attributes and events use `[]fmt.KeyValue` instead of `map[string]string` because maps are extremely heavy in TinyGo.
 
