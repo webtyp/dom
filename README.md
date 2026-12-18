@@ -167,6 +167,7 @@ html.Ul().BindChildren(c.rows)                                          // keyed
 | mousedown | `.OnMouseDown(func(e dom.Event))` |
 | mouseup | `.OnMouseUp(func(e dom.Event))` |
 | pointerdown | `.OnPointerDown(func(e dom.Event))` |
+| pointerdown anywhere outside the element | `.OnPressOutside(func(e dom.Event))` |
 | pointerup | `.OnPointerUp(func(e dom.Event))` |
 | pointerenter | `.OnPointerEnter(func(e dom.Event))` |
 | pointerleave | `.OnPointerLeave(func(e dom.Event))` |

@@ -54,19 +54,32 @@ func (e *elementWasm) Checked() bool {
 // typed On* method — the type is never a free string outside this file.
 func (e *elementWasm) on(eventType string, handler func(event Event)) {
 	eventKey := e.id + "::" + eventType
+	target := e.val
+	node := e.val
+	outside := eventType == pressOutside
+	if outside {
+		// A press outside is heard on the document, where every press arrives; the node only decides whether it was inside.
+		// The key gets its own id so it never collides with this node's own pointerdown handler.
+		eventType = "pointerdown"
+		eventKey = e.id + "~outside::" + eventType
+		target = js.Global().Get("document")
+	}
 	fn := js.FuncOf(func(this js.Value, args []js.Value) interface{} {
+		if outside && node.Call("contains", args[0].Get("target")).Bool() {
+			return nil
+		}
 		evt := eventWasm{Value: args[0]}
 		handler(&evt)
 		return nil
 	})
-	e.val.Call("addEventListener", eventType, fn)
+	target.Call("addEventListener", eventType, fn)
 
 	// Append to eventFuncs
 	e.dom.eventFuncs = append(e.dom.eventFuncs, struct {
 		key string
 		val js.Value
 		fn  js.Func
-	}{eventKey, e.val, fn})
+	}{eventKey, target, fn})
 
 	// Associate the event with the component currently being mounted.
 	if e.dom.currentComponentID != "" {

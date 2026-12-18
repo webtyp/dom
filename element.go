@@ -218,6 +218,17 @@ func (b *Element) OnMouseUp(h func(Event)) *Element {
 	return b.on("mouseup", h)
 }
 
+// pressOutside is the name OnPressOutside stores its handler under. It is not a DOM event: the live node turns it
+// into a pointerdown listener on the document that ignores presses inside the element.
+const pressOutside = "press-outside"
+
+// OnPressOutside registers a handler for a press (mouse, finger or pen going down) anywhere in the page except
+// inside this element. A dropdown or popover closes with it: the press that closes it is not swallowed by an overlay,
+// so it still reaches what the user pressed, and one click does the job of two.
+func (b *Element) OnPressOutside(h func(Event)) *Element {
+	return b.on(pressOutside, h)
+}
+
 // OnPointerDown registers a pointerdown handler.
 func (b *Element) OnPointerDown(h func(Event)) *Element {
 	return b.on("pointerdown", h)

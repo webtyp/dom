@@ -147,3 +147,33 @@ func TestPointerAndMouseEventsWasm(t *testing.T) {
 		t.Error("expected pointerenter to fire")
 	}
 }
+
+// A press outside the element reaches OnPressOutside; a press inside it does not.
+func TestPressOutsideWasm(t *testing.T) {
+	outside := 0
+	box := NewElement("div").ID("test-press-box").
+		OnPressOutside(func(Event) { outside++ }).
+		Child(NewElement("button").ID("test-press-inner"))
+	other := NewElement("button").ID("test-press-other")
+	if err := Render("app", NewElement("div").Child(box, other)); err != nil {
+		t.Fatalf("Render failed: %v", err)
+	}
+	press := func(id string) {
+		ref, ok := Get(id)
+		if !ok {
+			t.Fatalf("%s has no live reference", id)
+		}
+		opts := js.Global().Get("Object").New()
+		opts.Set("bubbles", true)
+		ref.(*elementWasm).val.Call("dispatchEvent", js.Global().Get("Event").New("pointerdown", opts))
+	}
+	press("test-press-inner")
+	press("test-press-box")
+	if outside != 0 {
+		t.Fatalf("presses inside the element fired the handler %d times", outside)
+	}
+	press("test-press-other")
+	if outside != 1 {
+		t.Fatalf("a press elsewhere fired the handler %d times, want 1", outside)
+	}
+}
