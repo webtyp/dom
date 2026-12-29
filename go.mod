@@ -6,7 +6,11 @@ require webtyp.com/fmt v1.0.2
 
 require (
 	webtyp.com/escape v0.1.0
+	webtyp.com/js v0.1.15
 	webtyp.com/time v0.6.8
 )
 
-require webtyp.com/calendar v0.1.1 // indirect
+require (
+	webtyp.com/calendar v0.1.1 // indirect
+	webtyp.com/context v0.0.23 // indirect
+)

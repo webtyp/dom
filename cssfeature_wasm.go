@@ -2,7 +2,7 @@
 
 package dom
 
-import "syscall/js"
+import "webtyp.com/js"
 
 // supportsLightDarkCache memoizes SupportsLightDark: the probe is a real DOM
 // read, not a syntax query, so it is worth paying once per page load and

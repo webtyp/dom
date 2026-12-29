@@ -3,8 +3,8 @@
 package dom
 
 import (
-	"syscall/js"
 	"testing"
+	"webtyp.com/js"
 
 	"webtyp.com/fmt"
 )

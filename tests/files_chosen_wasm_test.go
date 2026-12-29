@@ -3,9 +3,9 @@
 package dom_test
 
 import (
-	"syscall/js"
 	"testing"
 	gotime "time"
+	"webtyp.com/js"
 
 	. "webtyp.com/dom"
 )

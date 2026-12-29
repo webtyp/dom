@@ -3,7 +3,7 @@
 package dom
 
 import (
-	"syscall/js"
+	"webtyp.com/js"
 )
 
 // eventWasm is the WASM implementation of the Event interface.

@@ -51,9 +51,9 @@ agent that doesn't know the library from building wrong code. Every API you add 
 
 ## Fundamental Constraint
 
-**`webtyp/dom` is the only package in the webtyp ecosystem that may import `syscall/js`.**
+**`webtyp/js` is the single bridge to JavaScript: nobody imports `syscall/js`, `webtyp/dom` included (`gotest` refuses it).**
 
-Any other package (`webtyp/components/*`, apps, etc.) that needs browser APIs must call public functions from `dom`. Never add `syscall/js` imports outside this package.
+Any other package (`webtyp/components/*`, apps, etc.) that needs the DOM must call public functions from `dom`.
 
 ---
 
@@ -160,7 +160,7 @@ All browser-side state lives in `domWasm` fields (`document`, `localStorage`, `l
 
 Checklist before opening a PR:
 
-1. **Does it require `syscall/js`?** → it belongs in `dom`. If not, reconsider the location.
+1. **Does it touch the DOM through `webtyp/js`?** → it belongs in `dom`. If not, reconsider the location.
 2. **Is it called from tag-less code?** → add a `!wasm` stub (no-op / `""`).
 3. **Does it only run in the browser?** → no stub needed; mark the file `//go:build wasm`.
 4. **Error path**: use O(1) guards, no `defer/recover`.

@@ -1,12 +1,12 @@
 # `webtyp/dom` Architecture & Builder API (LLM Context)
 
-`webtyp/dom` is a minimalist, dependency-free wrapper over the browser DOM, optimized for `TinyGo/WASM`. It provides a Go-native, type-safe API for building UIs without exposing `syscall/js`.
+`webtyp/dom` is a minimalist wrapper over the browser DOM, optimized for `TinyGo/WASM`. It provides a Go-native, type-safe API for building UIs without exposing `webtyp/js`.
 
 ## 1. Core Principles & Philosophy
 - **Isomorphic Core**: Same structs compile for server (`!wasm`) and client (`wasm`).
 - **No Virtual DOM**: Fine-grained reactivity via typed Signals (`SignalString`/`SignalBool`/`SignalNodes`). Signal changes patch only the bound DOM node — O(1), no diffing, no manual `Update()` calls.
 - **DOM-Only Layer**: Provides the `Element` struct, lifecycle interfaces, and direct DOM manipulation. HTML element builders live in `webtyp/html`, SVGs in `webtyp/svg`, and images in `webtyp/image`.
-- **Files and Printing**: `dom` is the only package that reaches the browser for files and printing (`FileURL`, `PrintFile`, `PrintImage`, `SupportsInlinePDF`); libraries call it instead of importing `syscall/js`.
+- **Files and Printing**: `dom` is the only package that reaches the browser for files and printing (`FileURL`, `PrintFile`, `PrintImage`, `SupportsInlinePDF`); libraries call it instead of reaching JavaScript themselves.
 - **Zero StdLib**: Uses `webtyp.com/fmt` instead of `fmt`, `strings`, `errors` to reduce WASM size.
 - **Slices over Maps**: Attributes and events use `[]fmt.KeyValue` instead of `map[string]string` because maps are extremely heavy in TinyGo.
 
@@ -187,7 +187,7 @@ The library handles self-closing tags correctly for:
 These return elements with the `void` flag set, preventing the rendering of a closing tag.
 
 ## 6. Build Split Strategy
-- `dom_wasm.go` & `element_wasm.go`: Implementation using `syscall/js`.
+- `dom_wasm.go` & `element_wasm.go`: Implementation using `webtyp/js`.
 - `dom_backend.go` & `dom_stub.go` (`!wasm`): No-op / server-side logic for compilation safety.
 - **WASM Memory Safety**: `Unmount` automatically releases all saved `js.FuncOf` event listeners.
 

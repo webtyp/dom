@@ -3,8 +3,8 @@
 package dom
 
 import (
-	"syscall/js"
 	"testing"
+	"webtyp.com/js"
 )
 
 // TestOnKeyDownMovesFocus is the consumer-shaped proof the publication rule

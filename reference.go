@@ -115,6 +115,11 @@ type Reference interface {
 	// at the wrap boundary.
 	ScrollIntoViewInstant()
 
+	// ScrollToTop scrolls until the element starts at the top of its scroller, below any scroll-margin it declares.
+	// It moves the vertical axis only. ScrollIntoView stops as soon as any edge shows, so an element taller than its
+	// scroller can end with its beginning out of sight: use this one to take the person to where the element starts.
+	ScrollToTop()
+
 	// Fullscreen fills the screen with the element (true) or gives the screen
 	// back (false). The browser answers later, and leaves full screen on Esc
 	// by itself: Element.OnFullscreen hears both.

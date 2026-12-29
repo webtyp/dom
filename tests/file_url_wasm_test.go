@@ -1,8 +1,8 @@
 package dom_test
 
 import (
-	"syscall/js"
 	"testing"
+	"webtyp.com/js"
 
 	"webtyp.com/dom"
 )

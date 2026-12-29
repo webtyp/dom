@@ -4,7 +4,7 @@ package dom
 
 import (
 	"strconv"
-	"syscall/js"
+	"webtyp.com/js"
 )
 
 // elementWasm is the WASM implementation of the Reference interface.
@@ -243,7 +243,7 @@ func (e *elementWasm) ScrollsX() bool {
 // singleton's cached Object constructor (domWasm.objectCtor) rather than a
 // fresh js.Global() lookup — same reason document/localStorage are cached
 // there. behavior is the only axis that ever varies between callers
-// ("smooth" vs "instant"); inline/block stay fixed. No map — dom/AGENTS.md,
+// ("smooth" vs "instant"); ScrollToTop overrides inline/block. No map — dom/AGENTS.md,
 // "Slices Over Maps": three explicit Set calls instead.
 func (e *elementWasm) scrollOptions(behavior string) js.Value {
 	opts := e.dom.objectCtor.New()
@@ -256,11 +256,23 @@ func (e *elementWasm) scrollOptions(behavior string) js.Value {
 // ScrollIntoView scrolls the element into view: smoothly, or at once when the person asked the system for reduced
 // motion (prefers-reduced-motion: reduce).
 func (e *elementWasm) ScrollIntoView() {
-	behavior := "smooth"
+	e.val.Call("scrollIntoView", e.scrollOptions(calmBehavior()))
+}
+
+// ScrollToTop scrolls the element's start to the top of its scroller, with the same respect for reduced motion.
+func (e *elementWasm) ScrollToTop() {
+	opts := e.scrollOptions(calmBehavior())
+	opts.Set("block", "start")
+	opts.Set("inline", "nearest")
+	e.val.Call("scrollIntoView", opts)
+}
+
+// calmBehavior is the scroll behavior a person's motion preference allows.
+func calmBehavior() string {
 	if mq := js.Global().Call("matchMedia", "(prefers-reduced-motion: reduce)"); mq.Truthy() && mq.Get("matches").Bool() {
-		behavior = "instant"
+		return "instant"
 	}
-	e.val.Call("scrollIntoView", e.scrollOptions(behavior))
+	return "smooth"
 }
 
 // Modal shows the <dialog> in the top layer (showModal) or closes it; asking

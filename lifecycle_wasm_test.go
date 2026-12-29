@@ -3,8 +3,8 @@
 package dom
 
 import (
-	"syscall/js"
 	"testing"
+	"webtyp.com/js"
 )
 
 func TestMain(m *testing.M) {

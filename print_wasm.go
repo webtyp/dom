@@ -2,7 +2,7 @@
 
 package dom
 
-import "syscall/js"
+import "webtyp.com/js"
 
 // printCleanupMs: when the browser never sends afterprint, the hidden frame and its file are freed this long after
 // the print dialog opens.

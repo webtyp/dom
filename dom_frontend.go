@@ -3,7 +3,7 @@
 package dom
 
 import (
-	"syscall/js"
+	"webtyp.com/js"
 
 	"webtyp.com/fmt"
 )
@@ -1250,6 +1250,7 @@ func (d *domWasm) reconcileChildren(parentID string, newNodes []*Element) {
 	// starts at i — which is also what consumes matches, letting duplicate
 	// keys mount deterministically in order instead of sharing one node.
 	var comps []Component
+	var fresh []*Element // the nodes created by this update, wired once the ones leaving are gone
 	for i, n := range newNodes {
 		if reconcileNodeKey(n) == "" {
 			n.id = generateID()
@@ -1285,10 +1286,9 @@ func (d *domWasm) reconcileChildren(parentID string, newNodes []*Element) {
 			} else {
 				parentVal.Call("appendChild", newNode)
 			}
-			// Wire bindings and events for the new node only. No consumed
-			// bookkeeping: the node lands at position i, so the positional
-			// scan already skips it for every later row.
-			d.wireElementBindings(n, parentID)
+			// No consumed bookkeeping: the node lands at position i, so the
+			// positional scan already skips it for every later row.
+			fresh = append(fresh, n)
 		}
 	}
 
@@ -1329,6 +1329,11 @@ func (d *domWasm) reconcileChildren(parentID string, newNodes []*Element) {
 		}
 	}
 
+	// Bindings find their node by id. While the old child was still in the page, an anchor both share
+	// (Attr("id", "about")) led to the old one, and the new one never changed again.
+	for _, n := range fresh {
+		d.wireElementBindings(n, parentID)
+	}
 	d.wirePendingEvents()
 	for _, c := range comps {
 		// Tracked like a component of the first render, so the node that holds it unmounts it when it leaves

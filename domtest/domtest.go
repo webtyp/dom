@@ -13,8 +13,8 @@
 package domtest
 
 import (
-	"syscall/js"
 	"testing"
+	"webtyp.com/js"
 
 	dom "webtyp.com/dom"
 )

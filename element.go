@@ -124,12 +124,16 @@ func isStyleAttr(key string) bool {
 		(key[4] == 'e' || key[4] == 'E')
 }
 
-// Attr sets an attribute on the element.
+// Attr sets an attribute on the element. "id" is the element's own ID (same as ID): written as a plain attribute it
+// would replace the one dom looks the live node up by, and the element's events and bindings would silently do nothing.
 // Inline "style" attributes are forbidden under strict CSP (style-src 'self'):
 // use CSS classes or StyleProp / BindStyleProp instead.
 func (b *Element) Attr(key, val string) *Element {
 	if isStyleAttr(key) {
 		panic(errInlineStyleAttr)
+	}
+	if key == "id" {
+		return b.ID(val)
 	}
 	for i, attr := range b.attrs {
 		if attr.Key == key {
@@ -600,6 +604,10 @@ func (b *Element) SetID(id string) {
 func (b *Element) String() string {
 	return elementToHTML(b)
 }
+
+// AsElement returns the element itself. A component that embeds Element inherits it, which is how the renderer
+// builds its tree as live nodes (events, bindings, lifecycle) when it declares no Render of its own.
+func (b *Element) AsElement() *Element { return b }
 
 // Children returns the component's children (components only).
 func (b *Element) Children() []Component {

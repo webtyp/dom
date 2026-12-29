@@ -3,10 +3,10 @@
 package dom_test
 
 import (
-	"syscall/js"
 	"testing"
 	"webtyp.com/dom"
 	"webtyp.com/fmt"
+	"webtyp.com/js"
 )
 
 // Helper to set the URL

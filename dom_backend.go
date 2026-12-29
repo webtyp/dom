@@ -101,6 +101,7 @@ func (e *elementStub) OnKeyDown(handler func(event KeyEvent))   {}
 func (e *elementStub) Focus()                                   {}
 func (e *elementStub) ScrollIntoView()                          {}
 func (e *elementStub) ScrollIntoViewInstant()                   {}
+func (e *elementStub) ScrollToTop()                             {}
 func (e *elementStub) Fullscreen(on bool)                       {}
 func (e *elementStub) FitFrame(string)                        {}
 func (e *elementStub) PrintFrame()                              {}

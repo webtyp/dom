@@ -1,6 +1,6 @@
 package dom
 
-import "syscall/js"
+import "webtyp.com/js"
 
 // FileURL keeps data in the browser as a file of the given type and returns a "blob:" URL that an <img>, <iframe> or
 // <video> can show. Free it with ReleaseFileURL when the element no longer shows it.
