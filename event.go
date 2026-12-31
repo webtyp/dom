@@ -37,6 +37,13 @@ type KeyEvent interface {
 	Key() Key
 }
 
+// WheelEvent is what OnWheel receives: an Event plus the vertical wheel delta.
+type WheelEvent interface {
+	Event
+	// DeltaY returns the vertical scroll delta (>0 scrolling down, <0 scrolling up).
+	DeltaY() float64
+}
+
 // FilesEvent is what OnFilesChosen receives: an Event plus the files the person gave the element, dropped on it or
 // picked in its file dialog.
 type FilesEvent interface {

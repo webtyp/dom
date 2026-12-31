@@ -98,7 +98,9 @@ func (e *elementStub) OnTouchEnd(handler func(event Event))     {}
 func (e *elementStub) OnFocusIn(handler func(event Event))      {}
 func (e *elementStub) OnFocusOut(handler func(event Event))     {}
 func (e *elementStub) OnKeyDown(handler func(event KeyEvent))   {}
+func (e *elementStub) OnWheel(handler func(event WheelEvent))   {}
 func (e *elementStub) Focus()                                   {}
+func (e *elementStub) SelectAll()                               {}
 func (e *elementStub) ScrollIntoView()                          {}
 func (e *elementStub) ScrollIntoViewInstant()                   {}
 func (e *elementStub) ScrollToTop()                             {}

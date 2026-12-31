@@ -14,7 +14,7 @@
 
 There are three primary layers/interfaces:
 - **Global `dom` API**: `Render(parentID, comp)`, `Append(parentID, comp)`, `SetDevMode(bool)`. (`update` is unexported — authors never call it; signals patch the DOM directly.)
-- **`Component` Interface**: `GetID()`, `SetID(id)`, `String()`, `Children()`.
+- **`Component` Interface**: `GetID()`, `SetID(id)`, `String()`, `Children()`. A component without `Render()` is drawn from its embedded `Element`; one that only writes `String()` panics when mounted in the browser instead of drawing nothing.
 - **`Reference` Interface**: Represents a live DOM node. Read: `GetAttr`, `Value`, `Checked`. Mutation: `SetValue`, `SetAttr`, `RemoveAttr`, `SetText`. Interaction: `On`, `Focus`.
 
 ### Mount point: always use `"app"`, never `"body"`

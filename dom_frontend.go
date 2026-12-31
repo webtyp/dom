@@ -14,6 +14,19 @@ type elementNode interface {
 	AsElement() *Element
 }
 
+const errOwnStringIgnored = "dom: this component defines String() but no Render(), and its Element was never built: the browser would draw nothing; declare Render() *dom.Element"
+
+// elementOf is the tree of a component that declares no Render. One that never built its Element but writes HTML in
+// a String() of its own would be drawn empty here (the server does use that String()), so it is refused. Only an
+// empty Element is serialized to find out: serializing a built tree assigns ids.
+func elementOf(en elementNode) *Element {
+	root := en.AsElement()
+	if root.tag == "" && en.String() != root.String() {
+		panic(errOwnStringIgnored)
+	}
+	return root
+}
+
 // initable is unexported but its method Init is exported.
 // The engine asserts component.(initable) while the author only writes
 // func Init(ctx dom.Ctx) and never sees the interface.
@@ -209,7 +222,7 @@ func (d *domWasm) Render(parentID string, component Component) error {
 		renderedNode = d.buildNode(root, &children, component.GetID(), false)
 		renderedRoot = root
 	} else if en, ok := component.(elementNode); ok {
-		renderedRoot = en.AsElement()
+		renderedRoot = elementOf(en)
 		renderedNode = d.buildNode(renderedRoot, &children, component.GetID(), false)
 	} else if el, ok := component.(*Element); ok {
 		renderedRoot = el
@@ -296,7 +309,7 @@ func (d *domWasm) Append(parentID string, component Component) error {
 		appendNode = d.buildNode(root, &children, component.GetID(), false)
 		appendRoot = root
 	} else if en, ok := component.(elementNode); ok {
-		appendRoot = en.AsElement()
+		appendRoot = elementOf(en)
 		appendNode = d.buildNode(appendRoot, &children, component.GetID(), false)
 	} else if el, ok := component.(*Element); ok {
 		appendRoot = el
@@ -514,7 +527,7 @@ func (d *domWasm) buildComponentNode(v Component, comps *[]Component, svgNS bool
 		d.storeRoot(childID, root)
 		return n
 	} else if en, ok := v.(elementNode); ok {
-		root := en.AsElement()
+		root := elementOf(en)
 		injectComponentID(root, childID)
 		n := d.buildNode(root, comps, childID, svgNS)
 		d.storeRoot(childID, root)
@@ -559,7 +572,7 @@ func (d *domWasm) renderToHTML(el *Element, comps *[]Component, ownerID string) 
 			d.storeRoot(childID, root)
 			return s
 		} else if en, ok := v.(elementNode); ok {
-			root := en.AsElement()
+			root := elementOf(en)
 			injectComponentID(root, childID)
 			s := d.renderToHTML(root, comps, childID)
 			d.storeRoot(childID, root)

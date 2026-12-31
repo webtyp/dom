@@ -79,6 +79,15 @@ func (e *eventWasm) Key() Key {
 	return Key(v.String())
 }
 
+// DeltaY returns the vertical wheel scroll amount (>0 scrolling down, <0 scrolling up).
+func (e *eventWasm) DeltaY() float64 {
+	v := e.Get("deltaY")
+	if v.IsUndefined() || v.IsNull() {
+		return 0
+	}
+	return v.Float()
+}
+
 // ClientY returns the vertical coordinate of the event or primary touch.
 func (e *eventWasm) ClientY() float64 {
 	touches := e.Get("touches")

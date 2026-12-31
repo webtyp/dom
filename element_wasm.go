@@ -72,7 +72,13 @@ func (e *elementWasm) on(eventType string, handler func(event Event)) {
 		handler(&evt)
 		return nil
 	})
-	target.Call("addEventListener", eventType, fn)
+	if eventType == "wheel" {
+		opts := e.dom.objectCtor.New()
+		opts.Set("passive", false)
+		target.Call("addEventListener", eventType, fn, opts)
+	} else {
+		target.Call("addEventListener", eventType, fn)
+	}
 
 	// Append to eventFuncs
 	e.dom.eventFuncs = append(e.dom.eventFuncs, struct {
@@ -210,6 +216,13 @@ func (e *elementWasm) OnKeyDown(handler func(event KeyEvent)) {
 	})
 }
 
+// OnWheel registers a non-passive wheel handler on the live node.
+func (e *elementWasm) OnWheel(handler func(event WheelEvent)) {
+	e.on("wheel", func(ev Event) {
+		handler(ev.(WheelEvent))
+	})
+}
+
 // Focus sets focus to the element.
 //
 // preventScroll is part of the contract, not a tweak: focus() otherwise makes
@@ -230,6 +243,13 @@ func (e *elementWasm) Focus() {
 	opts := e.dom.objectCtor.New()
 	opts.Set("preventScroll", true)
 	e.val.Call("focus", opts)
+}
+
+// SelectAll selects the entire text inside an <input> or <textarea>.
+func (e *elementWasm) SelectAll() {
+	if fn := e.val.Get("select"); !fn.IsUndefined() && !fn.IsNull() {
+		e.val.Call("select")
+	}
 }
 
 // ScrollsX reports whether the element's content overflows its box along the

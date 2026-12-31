@@ -378,6 +378,14 @@ func (b *Element) OnKeyDown(h func(KeyEvent)) *Element {
 	})
 }
 
+// OnWheel registers a non-passive wheel handler. The handler receives a
+// WheelEvent with DeltaY() and may call PreventDefault() to consume the scroll.
+func (b *Element) OnWheel(h func(WheelEvent)) *Element {
+	return b.on("wheel", func(e Event) {
+		h(e.(WheelEvent))
+	})
+}
+
 // Child adds one or more elements or components as children.
 func (b *Element) Child(c ...Component) *Element {
 	for _, child := range c {

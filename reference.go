@@ -98,8 +98,17 @@ type Reference interface {
 	// as a typed Key.
 	OnKeyDown(handler func(event KeyEvent))
 
+	// OnWheel registers a non-passive wheel handler on the live node so callers
+	// can step controls with the mouse wheel and call PreventDefault().
+	OnWheel(handler func(event WheelEvent))
+
 	// Focus sets focus to the element.
 	Focus()
+
+	// SelectAll selects the entire text inside an <input> or <textarea>, so the
+	// next keystroke replaces the current value without backspacing. No-op on
+	// elements without a select() method.
+	SelectAll()
 
 	// ScrollIntoView smooth-scrolls the element into view (e.g. to jump a
 	// horizontal scroll-snap container to a different panel programmatically —
